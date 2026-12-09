@@ -2,15 +2,18 @@
 
 ## 1.7.0 — unreleased
 
-**`PhoenixmlDb.Xslt` 3.2.0 and Markdig 1.6.0. Code blocks no longer end with stray indentation.**
+**`PhoenixmlDb.Xslt` 3.3.0 and Markdig 1.6.0. Code blocks no longer end with stray indentation.**
 
 ### Engine
 
-Takes `PhoenixmlDb.Xslt` from 2.9.0 to 3.2.0, crossing the engine's 3.0.0 major version.
-None of the breaking changes in 3.0.0–3.2.0 reaches Crucible's own code:
+Takes `PhoenixmlDb.Xslt` from 2.9.0 to 3.3.0, crossing the engine's 3.0.0 major version.
+None of the breaking changes in 3.0.0–3.3.0 reaches Crucible's own code:
 
 - Both stylesheets load with a file base URI, so the 3.2.0 rule that a relative URI with no
   base is an error (#485) does not apply to them.
+- 3.3.0 checks every `as`-typed binding by the function conversion rules. The themes pass each
+  typed function parameter one attribute or one string (`c:page-url` is the only typed
+  function), which those rules accept.
 - Crucible does not use the AST namespace dictionaries that 3.0.0 made read-only.
 - The themes use no streaming, packages, `xsl:accept`, or schema-typed `as=`.
 
@@ -64,7 +67,11 @@ The engines were confirmed distinct from `deps.json`.
 | `<pre>` differences that are not the removed trailing indentation | 0 | 0 |
 | files where whitespace between inline elements changed | 0 | 0 |
 
-Tests: 163 of 163 pass. `check-pins.sh` and `check-release-train.sh 3.2.0` pass.
+The step from 3.2.0 to 3.3.0 changes no output: phoenixml.dev built with a CLI on each of the two
+engines gives 139 files on each, all byte-identical. pixault.dev was not rebuilt for 3.3.0.
+
+Tests: 163 of 163 pass on each target framework. `check-pins.sh` and
+`check-release-train.sh 3.3.0` pass.
 
 ---
 
