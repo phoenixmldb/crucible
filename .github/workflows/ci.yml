@@ -19,8 +19,15 @@ env:
   DOTNET_NOLOGO: true
 
 jobs:
+  # Linux runner choice. A pull request from a fork always runs on a GitHub-hosted runner
+  # (ubuntu-latest). All other events (push, tag, schedule, manual run, a call from another
+  # workflow, and a pull request from a branch in this repository) use the runner labels in the
+  # repository variable LINUX_RUNS_ON, as a JSON array. When LINUX_RUNS_ON is not set, every
+  # event uses ubuntu-latest. The form `fork-pr && 'ubuntu-latest' || fromJSON(...)` is safe:
+  # `a && b || c` gives c only when b is false, and 'ubuntu-latest' is a non-empty string, so it
+  # is true. Windows and macOS jobs stay on GitHub-hosted runners.
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.LINUX_RUNS_ON || '"ubuntu-latest"') }}
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -68,15 +75,15 @@ jobs:
           ./scripts/check-release-train.sh "$TRAIN"
 
       - name: Restore
-        run: dotnet restore Crucible.slnx
+        run: dotnet restore Crucible.slnx -p:EnableAppHostPackDownload=true
 
       - name: Build
         env:
           BUILD_VERSION: ${{ steps.version.outputs.version }}
-        run: dotnet build Crucible.slnx -c Release --no-restore -p:Version="$BUILD_VERSION"
+        run: dotnet build Crucible.slnx -c Release --no-restore -p:Version="$BUILD_VERSION" -p:EnableAppHostPackDownload=true
 
       - name: Test
-        run: dotnet test Crucible.slnx -c Release --no-restore --no-build --verbosity normal
+        run: dotnet test Crucible.slnx -c Release --no-restore --no-build --verbosity normal -p:EnableAppHostPackDownload=true
 
       # Release notes ship with the package, so a consumer can see what changed
       # from nuget.org. Only required on the publish path: a pull request's
@@ -120,7 +127,7 @@ jobs:
   # builds net10.0 alone (Directory.Build.props adds net11.0 only on SDK 11). It proves the
   # net10.0 build needs nothing from SDK 11, and that a host still on SDK 10 can build.
   build-sdk10:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.LINUX_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -140,13 +147,13 @@ jobs:
           case "$(dotnet --version)" in 10.*) ;; *) echo "::error::expected SDK 10"; exit 1 ;; esac
 
       - name: Restore
-        run: dotnet restore Crucible.slnx
+        run: dotnet restore Crucible.slnx -p:EnableAppHostPackDownload=true
 
       - name: Build
-        run: dotnet build Crucible.slnx -c Release --no-restore
+        run: dotnet build Crucible.slnx -c Release --no-restore -p:EnableAppHostPackDownload=true
 
       - name: Test
-        run: dotnet test Crucible.slnx -c Release --no-restore --no-build --verbosity normal
+        run: dotnet test Crucible.slnx -c Release --no-restore --no-build --verbosity normal -p:EnableAppHostPackDownload=true
 
   # Installs the packed tool exactly as a user would, from a local feed. The test
   # suite runs on ProjectReferences and never touches a .nupkg, so it cannot see
@@ -154,7 +161,7 @@ jobs:
   # times (NU1101) while CI stayed green.
   package-smoke:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.LINUX_RUNS_ON || '"ubuntu-latest"') }}
     env:
       PKG_VERSION: ${{ needs.build.outputs.version }}
     steps:
@@ -260,7 +267,7 @@ jobs:
   publish:
     needs: [build, package-smoke]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.LINUX_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       contents: read
       id-token: write  # required for the OIDC token exchange
