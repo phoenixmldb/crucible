@@ -22,7 +22,7 @@
     <PackageVersion Include="PhoenixmlDb.Xslt" Version="3.4.0" />
     <!-- Markdown/YAML -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup>
     <!-- Tests run on Microsoft.Testing.Platform (global.json "test.runner"), which xunit.v3

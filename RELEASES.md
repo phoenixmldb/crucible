@@ -1,6 +1,18 @@
 # Releases
 
-## 1.8.0 — unreleased
+## 1.8.1 — unreleased
+
+**YamlDotNet 18.1.2, for GHSA-r5w3-c3gf-w53h.**
+
+### Security
+
+- YamlDotNet 18.1.0 → 18.1.2. Before 18.1.2, a small YAML document with a self-aliasing anchored
+  sequence used as a mapping key overflows the stack when `YamlStream.Load` hashes its nodes
+  (GHSA-r5w3-c3gf-w53h, high). Crucible reads front matter and `crucible.yaml` with the typed
+  deserializer, not `YamlStream`, so it did not reach that code. NuGet audit reports the
+  advisory as NU1903, which fails the build with warnings as errors.
+
+## 1.8.0 — 2026-12-22
 
 **`PhoenixmlDb.Xslt` 3.4.0.**
 
