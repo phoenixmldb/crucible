@@ -1,6 +1,18 @@
 # Releases
 
-## 1.7.0 — unreleased
+## 1.8.0 — unreleased
+
+**`PhoenixmlDb.Xslt` 3.4.0.**
+
+### Engine
+
+Takes `PhoenixmlDb.Xslt` from 3.3.0 to 3.4.0 (with `PhoenixmlDb.XQuery` 3.4.0 and
+`PhoenixmlDb.Core` 2.9.0). The 3.4.0 breaking changes do not reach the built-in themes: they
+use no `xsl:map-entry`, `xsl:array` or `xsl:record`, no json output method, and no `id`,
+`element-with-id`, `idref`, `fn:path`, `fn:root` or `fn:transform`. A user theme that uses
+these is affected as the engine notes describe.
+
+## 1.7.0 — 2026-12-09
 
 **`PhoenixmlDb.Xslt` 3.3.0 and Markdig 1.6.0. Code blocks no longer end with stray indentation.**
 
